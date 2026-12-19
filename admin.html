@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Küchenhaus — Admin</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f4f1;--surface:#fff;--surface-2:#faf8f5;--line:#ebe6df;--text:#1f1a15;--muted:#7b7068;--faint:#a89d94;
+  --accent:#c8553d;--accent-soft:#fbe9e4;--bar:#c8553d;--bar-hover:#a8432e;
+  --good:#1e8a4c;--good-soft:#e3f4ea;--warn:#b7791f;--warn-soft:#fbf0dc;--info:#2f6fd6;--info-soft:#e4eefc;--bad:#c0392b;--bad-soft:#fbe4e1;--violet:#6a4ce2;--violet-soft:#ece8fc;
+  --shadow:0 1px 2px rgba(31,26,21,.04),0 4px 16px rgba(31,26,21,.05);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#14110f;--surface:#1d1916;--surface-2:#24201c;--line:#2f2a25;--text:#f1ebe5;--muted:#a3978d;--faint:#7a6f66;
+  --accent:#e0705a;--accent-soft:#3a221c;--bar:#e0705a;--bar-hover:#f08b76;
+  --good:#3cc47a;--good-soft:#173826;--warn:#e0a84a;--warn-soft:#3a2d15;--info:#6aa1f2;--info-soft:#18263d;--bad:#ef6b5e;--bad-soft:#3d1c19;--violet:#9887ef;--violet-soft:#25203f;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.hide{display:none!important}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:min(380px,100%);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:32px;box-shadow:var(--shadow)}
+.brand{font-weight:800;font-size:1.25rem;letter-spacing:-.02em}
+.brand span{color:var(--accent)}
+.login-card h1{font-size:1.4rem;margin:18px 0 4px;letter-spacing:-.02em}
+.login-card p{color:var(--muted);margin:0 0 20px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:.8rem;font-weight:600;color:var(--muted)}
+.input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);outline:none;transition:border .15s,box-shadow .15s}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--text);color:var(--bg);transition:opacity .15s,background .15s}
+.btn:hover{opacity:.88}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn.ghost:hover{background:var(--surface-2);opacity:1}
+.btn.accent{background:var(--accent);color:#fff}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--line)}
+.btn.sm{padding:6px 10px;font-size:.85rem;border-radius:8px}
+.err{color:var(--bad);font-size:.85rem;min-height:1.2em;margin-bottom:8px}
+.setup{background:var(--warn-soft);color:var(--text);border-radius:12px;padding:12px 14px;font-size:.85rem;margin-bottom:16px}
+.setup b{color:var(--warn)}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside.side{background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+aside.side .brand{padding:4px 10px 18px}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;border:0;background:none;cursor:pointer;color:var(--muted);font-weight:500;text-align:left;width:100%}
+.nav-btn svg{width:18px;height:18px;flex:none}
+.nav-btn:hover{background:var(--surface-2);color:var(--text)}
+.nav-btn.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav-btn .pill{margin-left:auto;background:var(--accent);color:#fff;border-radius:999px;font-size:.72rem;padding:1px 7px;font-weight:700}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:12px}
+main{padding:28px clamp(16px,3vw,40px) 60px;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.top h1{margin:0;font-size:1.55rem;letter-spacing:-.025em}
+.top .sub{color:var(--muted);margin-top:2px}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.menu-btn{display:none}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 0;gap:10px}
+.card-h h2{font-size:.95rem;margin:0;font-weight:650}
+.card-h .muted{font-size:.8rem}
+.card-b{padding:14px 18px 18px}
+.muted{color:var(--muted)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.kpi{padding:16px 18px}
+.kpi .lbl{color:var(--muted);font-size:.8rem;font-weight:500;display:flex;align-items:center;gap:6px}
+.kpi .val{font-size:1.65rem;font-weight:750;letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .delta{font-size:.78rem;margin-top:2px;color:var(--muted)}
+.delta .up{color:var(--good);font-weight:600}.delta .down{color:var(--bad);font-weight:600}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+
+/* chart */
+.chart-wrap{position:relative}
+.chart-wrap svg{display:block;width:100%;height:240px;overflow:visible}
+.chart-wrap .bar{fill:var(--bar);transition:fill .1s}
+.chart-wrap .hit:hover + .bar,.chart-wrap .bar.hov{fill:var(--bar-hover)}
+.chart-wrap .grid line{stroke:var(--line)}
+.chart-wrap text{fill:var(--faint);font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);border-radius:8px;padding:7px 10px;font-size:.8rem;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
+.tip b{display:block;font-size:.9rem}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:2px}
+.seg button{border:0;background:none;padding:4px 10px;border-radius:7px;cursor:pointer;color:var(--muted);font-size:.8rem;font-weight:600}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+
+/* status */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:.76rem;font-weight:650;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.s-nouvelle{background:var(--info-soft);color:var(--info)}
+.s-confirmée{background:var(--violet-soft);color:var(--violet)}
+.s-expédiée{background:var(--warn-soft);color:var(--warn)}
+.s-livrée{background:var(--good-soft);color:var(--good)}
+.s-annulée{background:var(--bad-soft);color:var(--bad)}
+.status-row{display:flex;align-items:center;gap:10px;padding:7px 0}
+.status-row .bar-track{flex:1;height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.status-row .bar-fill{height:100%;border-radius:99px;background:currentColor}
+.status-row .n{width:28px;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+
+/* lists/tables */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{cursor:pointer;transition:background .1s}
+.tbl tbody tr:hover{background:var(--surface-2)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl-wrap{overflow-x:auto}
+.who b{display:block;font-weight:600}
+.who span{color:var(--muted);font-size:.8rem}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:2rem;margin-bottom:6px}
+.top-prod{display:flex;align-items:center;gap:12px;padding:8px 0}
+.thumb{width:44px;height:34px;border-radius:8px;background:#fffdf7;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:none}
+.thumb svg{width:90%;height:90%}
+.top-prod .nm{flex:1;min-width:0}
+.top-prod .nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .input{max-width:280px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--muted)}
+.tab.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.tab .c{opacity:.6;margin-left:4px}
+
+/* products grid */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.pcard{overflow:hidden;display:flex;flex-direction:column}
+.pcard .pic{aspect-ratio:4/3;background:#fffdf7;display:grid;place-items:center;border-bottom:1px solid var(--line);position:relative}
+.pcard .pic svg{width:80%;height:80%}
+.pcard .pic .badge{position:absolute;top:10px;left:10px}
+.pcard .b{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pcard h3{margin:0;font-size:1rem}
+.pcard .meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.pcard .price{font-weight:750;font-size:1.05rem}
+.stock-low{color:var(--bad);font-weight:600}
+.inactive .pic{opacity:.45}
+
+/* drawer & modal */
+.overlay{position:fixed;inset:0;background:rgba(20,17,15,.4);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(460px,100%);background:var(--surface);z-index:50;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.drawer.on{transform:none}
+.drawer-h{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer-h h3{margin:0;font-size:1.05rem}
+.drawer-b{padding:18px 20px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:18px}
+.drawer-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.x{border:0;background:none;font-size:1.5rem;cursor:pointer;color:var(--muted);line-height:1;padding:4px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:500;word-break:break-word}
+.section-t{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:650;margin-bottom:8px}
+.line-item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.line-total{display:flex;justify-content:space-between;padding-top:10px;font-weight:750;font-size:1.05rem}
+.status-pick{display:flex;flex-wrap:wrap;gap:6px}
+.status-pick button{border:1px solid var(--line);cursor:pointer}
+.status-pick button.cur{outline:2px solid currentColor;outline-offset:1px}
+.art-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.art-pick button{aspect-ratio:4/3;border:1px solid var(--line);border-radius:10px;background:#fffdf7;cursor:pointer;padding:6px;display:grid;place-items:center}
+.art-pick button svg{width:100%;height:100%}
+.art-pick button.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.switch input{appearance:none;width:38px;height:22px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked{background:var(--good)}
+.switch input:checked::after{transform:translateX(16px)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,90px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;transition:transform .25s;font-weight:500}
+.toast.on{transform:translate(-50%,0)}
+.skeleton{background:linear-gradient(90deg,var(--surface-2),var(--line),var(--surface-2));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px;height:14px}
+@keyframes sk{to{background-position:-200% 0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside.side{position:fixed;z-index:45;left:0;top:0;width:250px;transform:translateX(-100%);transition:transform .25s}
+  aside.side.on{transform:none;box-shadow:0 0 40px rgba(0,0,0,.2)}
+  .menu-btn{display:inline-flex}
+  .hide-sm{display:none}
+  .kv{grid-template-columns:90px 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div class="login" id="loginView">
+  <form class="login-card" id="loginForm">
+    <div class="brand">Küchen<span>haus</span></div>
+    <h1>Espace admin</h1>
+    <p>Connectez-vous pour gérer la boutique.</p>
+    <div class="setup hide" id="setupNote"></div>
+    <div class="field">
+      <label for="pw">Mot de passe</label>
+      <input class="input" id="pw" type="password" autocomplete="current-password" required>
+    </div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn accent" style="width:100%" id="loginBtn">Se connecter</button>
+  </form>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="app hide" id="appView">
+  <aside class="side" id="side">
+    <div class="brand">Küchen<span>haus</span> <span class="muted" style="font-weight:500;font-size:.8rem;color:var(--muted)">admin</span></div>
+    <button class="nav-btn on" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Tableau de bord</button>
+    <button class="nav-btn" data-view="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>Commandes<span class="pill hide" id="newPill"></span></button>
+    <button class="nav-btn" data-view="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>Produits</button>
+    <button class="nav-btn" data-view="clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Clients</button>
+    <div class="side-foot">
+      <a class="nav-btn" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>Voir la boutique</a>
+      <button class="nav-btn" id="themeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="themeLbl">Mode sombre</span></button>
+      <button class="nav-btn" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Déconnexion</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn ghost sm menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+        <div><h1 id="title">Tableau de bord</h1><div class="sub" id="subtitle"></div></div>
+      </div>
+      <div class="top-actions" id="topActions"></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer"><div class="drawer-h"><h3 id="dTitle"></h3><button class="x" id="dClose" aria-label="Fermer">×</button></div><div class="drawer-b" id="dBody"></div><div class="drawer-f" id="dFoot"></div></aside>
+<div class="toast" id="toast"></div>
+
+<script src="/doodles.js"></script>
+<script>
+// =================== state & helpers ===================
+const S = { token: null, orders: [], products: [], view: "dashboard", range: 30, filter: "toutes", q: "", cq: "" };
+const STATUSES = ["nouvelle","confirmée","expédiée","livrée","annulée"];
+const SLABEL = {nouvelle:"Nouvelle",confirmée:"Confirmée",expédiée:"Expédiée",livrée:"Livrée",annulée:"Annulée"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dh = n => Math.round(Number(n)).toLocaleString("fr-FR") + " DH";
+const dt = t => new Date(t).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+const dtt = t => new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+const ago = t => { const m = Math.round((Date.now()-t)/60000); if (m<1) return "à l'instant"; if (m<60) return `il y a ${m} min`; const h=Math.round(m/60); if (h<24) return `il y a ${h} h`; const d=Math.round(h/24); return `il y a ${d} j`; };
+const badge = s => `<span class="badge s-${s}">${SLABEL[s]||s}</span>`;
+const store = { get(k){ try{return localStorage.getItem(k)}catch(e){return null} }, set(k,v){ try{ v==null?localStorage.removeItem(k):localStorage.setItem(k,v) }catch(e){} } };
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),2200); }
+
+async function api(path, opts = {}) {
+  const r = await fetch("/api/" + path, { ...opts, headers: { "Content-Type": "application/json", ...(S.token ? { Authorization: "Bearer " + S.token } : {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== "login") { logout(); throw new Error("Session expirée"); }
+  if (!r.ok) throw new Error(j.error || "Erreur " + r.status);
+  return j;
+}
+
+// =================== theme ===================
+function applyTheme(t){ document.documentElement.dataset.theme = t; $("themeLbl").textContent = t === "dark" ? "Mode clair" : "Mode sombre"; store.set("kh-theme", t); }
+applyTheme(store.get("kh-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("themeBtn").onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+// =================== auth ===================
+async function checkSetup(){
+  try {
+    const h = await api("health"); const miss = [];
+    if (!h.db) miss.push("la base de données (Upstash Redis)");
+    if (!h.password) miss.push("la variable <b>ADMIN_PASSWORD</b>");
+    if (miss.length) { $("setupNote").innerHTML = "⚙️ Configuration incomplète : ajoutez " + miss.join(" et ") + " dans Vercel, puis redéployez."; $("setupNote").classList.remove("hide"); }
+  } catch(e) {}
+}
+$("loginForm").onsubmit = async e => {
+  e.preventDefault(); $("loginErr").textContent = ""; $("loginBtn").disabled = true;
+  try { const { token } = await api("login", { method: "POST", body: JSON.stringify({ password: $("pw").value }) }); S.token = token; store.set("kh-token", token); $("pw").value = ""; start(); }
+  catch(err) { $("loginErr").textContent = err.message; }
+  $("loginBtn").disabled = false;
+};
+function logout(){ S.token = null; store.set("kh-token", null); $("appView").classList.add("hide"); $("loginView").classList.remove("hide"); }
+$("logoutBtn").onclick = logout;
+
+async function start(){
+  $("loginView").classList.add("hide"); $("appView").classList.remove("hide");
+  $("view").innerHTML = `<div class="kpis">${'<div class="card kpi"><div class="skeleton" style="width:50%"></div><div class="skeleton" style="height:28px;margin-top:12px"></div></div>'.repeat(4)}</div>`;
+  await refresh();
+}
+async function refresh(silent){
+  try {
+    const [orders, products] = await Promise.all([api("orders"), api("products")]);
+    S.orders = orders; S.products = products;
+    const n = orders.filter(o => o.status === "nouvelle").length;
+    $("newPill").textContent = n; $("newPill").classList.toggle("hide", !n);
+    render();
+  } catch(e) { if (!silent) toast(e.message); }
+}
+setInterval(() => { if (S.token && !document.hidden && !$("drawer").classList.contains("on")) refresh(true); }, 30000);
+
+// =================== navigation ===================
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { S.view = b.dataset.view; document.querySelectorAll("[data-view]").forEach(x => x.classList.toggle("on", x === b)); $("side").classList.remove("on"); render(); window.scrollTo(0,0); });
+$("menuBtn").onclick = () => $("side").classList.toggle("on");
+function render(){ ({ dashboard: renderDashboard, orders: renderOrders, products: renderProducts, clients: renderClients })[S.view](); }
+function head(title, sub, actions = ""){ $("title").textContent = title; $("subtitle").textContent = sub; $("topActions").innerHTML = actions + `<button class="btn ghost sm" onclick="refresh()" title="Actualiser">↻ Actualiser</button>`; }
+
+// =================== analytics ===================
+const valid = o => o.status !== "annulée";
+function clients(){
+  const m = new Map();
+  for (const o of S.orders) {
+    const k = o.phone.replace(/\D/g, "");
+    const c = m.get(k) || { phone: o.phone, name: o.name, city: o.city, orders: [], spent: 0, last: 0, first: Infinity };
+    c.orders.push(o); if (valid(o)) c.spent += o.total;
+    if (o.createdAt > c.last) { c.last = o.createdAt; c.name = o.name; c.city = o.city; }
+    c.first = Math.min(c.first, o.createdAt); m.set(k, c);
+  }
+  return [...m.values()].sort((a, b) => b.spent - a.spent);
+}
+function periodStats(days, offset = 0){
+  const end = Date.now() - offset * days * 864e5, startT = end - days * 864e5;
+  const os = S.orders.filter(o => o.createdAt >= startT && o.createdAt < end);
+  const v = os.filter(valid); const rev = v.reduce((s, o) => s + o.total, 0);
+  return { os, rev, n: os.length, avg: v.length ? rev / v.length : 0, cust: new Set(os.map(o => o.phone.replace(/\D/g,""))).size };
+}
+function delta(a, b){ if (!b) return a ? `<span class="up">nouveau</span> vs période préc.` : `— vs période préc.`; const p = Math.round((a - b) / b * 100); return `<span class="${p >= 0 ? "up" : "down"}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}%</span> vs période préc.`; }
+
+// =================== DASHBOARD ===================
+function renderDashboard(){
+  const R = S.range, cur = periodStats(R), prev = periodStats(R, 1);
+  head("Tableau de bord", `Bonjour 👋 Voici l'activité des ${R} derniers jours.`,
+    `<div class="seg">${[7,30,90].map(d => `<button class="${d===R?"on":""}" onclick="S.range=${d};render()">${d} j</button>`).join("")}</div>`);
+  const byStatus = STATUSES.map(s => [s, cur.os.filter(o => o.status === s).length]);
+  const maxS = Math.max(1, ...byStatus.map(x => x[1]));
+  const prodSales = {};
+  cur.os.filter(valid).forEach(o => o.items.forEach(i => { const p = prodSales[i.id] ||= { name: i.name, qty: 0, rev: 0 }; p.qty += i.qty; p.rev += i.qty * i.price; }));
+  const tops = Object.entries(prodSales).sort((a, b) => b[1].rev - a[1].rev).slice(0, 5);
+  const low = S.products.filter(p => p.active && p.stock <= 5);
+  $("view").innerHTML = `
+    <div class="kpis">
+      <div class="card kpi"><div class="lbl">Chiffre d'affaires</div><div class="val">${dh(cur.rev)}</div><div class="delta">${delta(cur.rev, prev.rev)}</div></div>
+      <div class="card kpi"><div class="lbl">Commandes</div><div class="val">${cur.n}</div><div class="delta">${delta(cur.n, prev.n)}</div></div>
+      <div class="card kpi"><div class="lbl">Panier moyen</div><div class="val">${dh(cur.avg)}</div><div class="delta">${delta(cur.avg, prev.avg)}</div></div>
+      <div class="card kpi"><div class="lbl">Clients</div><div class="val">${cur.cust}</div><div class="delta">${delta(cur.cust, prev.cust)}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="card-h"><h2>Chiffre d'affaires par jour</h2><span class="muted">hors commandes annulées</span></div><div class="card-b"><div class="chart-wrap" id="chart"></div></div></div>
+      <div class="card"><div class="card-h"><h2>Statut des commandes</h2></div><div class="card-b">
+        ${byStatus.map(([s, n]) => `<div class="status-row"><span style="width:92px">${badge(s)}</span><div class="bar-track s-${s}" style="background:var(--surface-2)"><div class="bar-fill" style="width:${n/maxS*100}%"></div></div><span class="n">${n}</span></div>`).join("")}
+      </div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="card-h"><h2>Dernières commandes</h2><button class="btn ghost sm" onclick="document.querySelector('[data-view=orders]').click()">Tout voir →</button></div>
+        <div class="card-b" style="padding-top:6px">${ordersTable(S.orders.slice(0, 6), true)}</div></div>
+      <div class="card"><div class="card-h"><h2>Meilleures ventes</h2></div><div class="card-b">
+        ${tops.length ? tops.map(([id, p], i) => { const pr = S.products.find(x => x.id === id); return `<div class="top-prod"><div class="thumb">${artHTML(pr?.art || id)}</div><div class="nm"><b>${esc(p.name)}</b><span class="muted">${p.qty} vendu${p.qty>1?"s":""}</span></div><b class="num">${dh(p.rev)}</b></div>`; }).join("") : `<div class="empty" style="padding:20px">Pas encore de ventes sur cette période.</div>`}
+        ${low.length ? `<div class="section-t" style="margin-top:14px">⚠️ Stock faible</div>${low.map(p => `<div class="top-prod"><div class="thumb">${artHTML(p.art)}</div><div class="nm"><b>${esc(p.name)}</b></div><span class="stock-low">${p.stock} restant${p.stock>1?"s":""}</span></div>`).join("")}` : ""}
+      </div></div>
+    </div>`;
+  drawChart(R);
+}
+
+function drawChart(days){
+  const el = $("chart"); if (!el) return;
+  const W = Math.max(320, el.clientWidth), H = 240, pl = 48, pr = 8, pt = 10, pb = 26;
+  const day0 = new Date(); day0.setHours(0,0,0,0);
+  const buckets = Array.from({ length: days }, (_, i) => ({ t: day0.getTime() - (days - 1 - i) * 864e5, v: 0, n: 0 }));
+  S.orders.filter(valid).forEach(o => { const d = new Date(o.createdAt); d.setHours(0,0,0,0); const b = buckets.find(x => x.t === d.getTime()); if (b) { b.v += o.total; b.n++; } });
+  const max = Math.max(...buckets.map(b => b.v));
+  const step = niceStep(max || 1000), top = Math.max(step, Math.ceil((max || 1) / step) * step);
+  const cw = (W - pl - pr) / days, bw = Math.max(2, Math.min(28, cw - (days > 40 ? 2 : 4)));
+  const y = v => pt + (H - pt - pb) * (1 - v / top);
+  let g = `<g class="grid">`;
+  for (let v = 0; v <= top; v += step) g += `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v>=1000?(v/1000)+"k":v}</text>`;
+  g += `</g>`;
+  const labelEvery = days <= 7 ? 1 : days <= 30 ? 5 : 15;
+  let bars = "";
+  buckets.forEach((b, i) => {
+    const x = pl + i * cw + (cw - bw) / 2, h = b.v ? Math.max(2, H - pb - y(b.v)) : 0, r = Math.min(4, bw / 2, h);
+    const yy = H - pb - h;
+    const path = h ? `M${x},${H-pb} V${yy+r} Q${x},${yy} ${x+r},${yy} H${x+bw-r} Q${x+bw},${yy} ${x+bw},${yy+r} V${H-pb} Z` : "";
+    bars += `<rect class="hit" data-i="${i}" x="${pl+i*cw}" y="${pt}" width="${cw}" height="${H-pt-pb}" fill="transparent"/>${path ? `<path class="bar" d="${path}"/>` : `<path class="bar" d=""/>`}`;
+    if ((days - 1 - i) % labelEvery === 0) bars += `<text x="${pl+i*cw+cw/2}" y="${H-8}" text-anchor="middle">${dt(b.t)}</text>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Chiffre d'affaires par jour">${g}<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="var(--faint)"/>${bars}</svg><div class="tip" id="tip"></div>
+    <table class="sr"><caption>Chiffre d'affaires par jour</caption><tr><th>Jour</th><th>CA</th><th>Commandes</th></tr>${buckets.map(b => `<tr><td>${dt(b.t)}</td><td>${dh(b.v)}</td><td>${b.n}</td></tr>`).join("")}</table>`;
+  const tip = $("tip"), svg = el.querySelector("svg");
+  svg.querySelectorAll(".hit").forEach(h => {
+    h.onmouseenter = () => {
+      const b = buckets[h.dataset.i]; svg.querySelectorAll(".bar").forEach(x => x.classList.remove("hov")); h.nextElementSibling.classList.add("hov");
+      const sx = el.clientWidth / W, x = (pl + h.dataset.i * cw + cw / 2) * sx, yy = (b.v ? y(b.v) : H - pb) * (el.querySelector("svg").clientHeight / H);
+      tip.innerHTML = `<b>${dh(b.v)}</b>${new Date(b.t).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})} · ${b.n} cmd`;
+      tip.style.left = x + "px"; tip.style.top = yy + "px"; tip.style.opacity = 1;
+    };
+    h.onmouseleave = () => { tip.style.opacity = 0; h.nextElementSibling.classList.remove("hov"); };
+  });
+}
+function niceStep(max){ const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+addEventListener("resize", () => { if (S.view === "dashboard") drawChart(S.range); });
+
+// =================== ORDERS ===================
+function ordersTable(list, compact){
+  if (!list.length) return `<div class="empty"><div class="big">📭</div>Aucune commande pour le moment.<br><span style="font-size:.85rem">Elles apparaîtront ici dès qu'un client commande sur la boutique.</span></div>`;
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Commande</th><th>Client</th>${compact?"":`<th class="hide-sm">Ville</th><th class="hide-sm">Articles</th>`}<th>Statut</th><th class="num">Total</th></tr></thead><tbody>
+    ${list.map(o => `<tr onclick="openOrder('${esc(o.id)}')"><td><b>${esc(o.id)}</b><div class="muted" style="font-size:.78rem">${ago(o.createdAt)}</div></td>
+      <td class="who"><b>${esc(o.name)}</b><span>${esc(o.phone)}</span></td>
+      ${compact?"":`<td class="hide-sm">${esc(o.city)}</td><td class="hide-sm">${o.items.reduce((s,i)=>s+i.qty,0)}</td>`}
+      <td>${badge(o.status)}</td><td class="num"><b>${dh(o.total)}</b></td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function renderOrders(){
+  head("Commandes", `${S.orders.length} commande${S.orders.length>1?"s":""} au total`, `<button class="btn ghost sm" onclick="exportCSV()">⬇ Exporter CSV</button>`);
+  const counts = Object.fromEntries(STATUSES.map(s => [s, S.orders.filter(o => o.status === s).length]));
+  const q = S.q.toLowerCase();
+  const list = S.orders.filter(o => (S.filter === "toutes" || o.status === S.filter) && (!q || [o.id, o.name, o.phone, o.city].join(" ").toLowerCase().includes(q)));
+  $("view").innerHTML = `
+    <div class="toolbar">
+      <input class="input" id="oq" placeholder="Rechercher nom, téléphone, n°…" value="${esc(S.q)}">
+      <div class="tabs">${["toutes", ...STATUSES].map(s => `<button class="tab ${S.filter===s?"on":""}" onclick="S.filter='${s}';renderOrders()">${s==="toutes"?"Toutes":SLABEL[s]}<span class="c">${s==="toutes"?S.orders.length:counts[s]}</span></button>`).join("")}</div>
+    </div>
+    <div class="card">${ordersTable(list)}</div>`;
+  const inp = $("oq"); inp.oninput = () => { S.q = inp.value; const pos = inp.selectionStart; renderOrders(); const n = $("oq"); n.focus(); n.setSelectionRange(pos, pos); };
+}
+function openOrder(id){
+  const o = S.orders.find(x => x.id === id); if (!o) return;
+  const wa = "https://wa.me/" + (o.phone.replace(/\D/g,"").replace(/^0/, "212"));
+  openDrawer(`Commande ${o.id}`, `
+    <div><div class="section-t">Statut</div><div class="status-pick">${STATUSES.map(s => `<button class="badge s-${s} ${o.status===s?"cur":""}" onclick="setStatus('${esc(o.id)}','${s}')">${SLABEL[s]}</button>`).join("")}</div></div>
+    <div><div class="section-t">Client</div><dl class="kv">
+      <dt>Nom</dt><dd>${esc(o.name)}</dd><dt>Téléphone</dt><dd><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a></dd>
+      <dt>Ville</dt><dd>${esc(o.city)}</dd><dt>Adresse</dt><dd>${esc(o.address)}</dd>${o.note?`<dt>Remarque</dt><dd>${esc(o.note)}</dd>`:""}
+      <dt>Date</dt><dd>${dtt(o.createdAt)}</dd></dl></div>
+    <div><div class="section-t">Articles</div>${o.items.map(i => `<div class="line-item"><span>${i.qty} × ${esc(i.name)}</span><span>${dh(i.qty*i.price)}</span></div>`).join("")}<div class="line-total"><span>Total</span><span>${dh(o.total)}</span></div><div class="muted" style="font-size:.8rem;margin-top:4px">Paiement à la livraison</div></div>
+    <div><div class="section-t">Note interne</div><textarea class="input" id="anote" rows="3" placeholder="Visible uniquement par l'admin">${esc(o.adminNote||"")}</textarea></div>`,
+    `<button class="btn danger sm" onclick="delOrder('${esc(o.id)}')">Supprimer</button><span style="flex:1"></span><button class="btn accent sm" onclick="saveNote('${esc(o.id)}')">Enregistrer la note</button>`);
+}
+async function setStatus(id, status){ try { const o = await api("orders", { method: "PATCH", body: JSON.stringify({ id, status }) }); Object.assign(S.orders.find(x => x.id === id), o); toast("Statut : " + SLABEL[status]); openOrder(id); render(); refreshPill(); } catch(e) { toast(e.message); } }
+async function saveNote(id){ try { const o = await api("orders", { method: "PATCH", body: JSON.stringify({ id, adminNote: $("anote").value }) }); Object.assign(S.orders.find(x => x.id === id), o); toast("Note enregistrée ✓"); } catch(e) { toast(e.message); } }
+async function delOrder(id){ if (!confirm("Supprimer définitivement la commande " + id + " ?")) return; try { await api("orders?id=" + encodeURIComponent(id), { method: "DELETE" }); S.orders = S.orders.filter(o => o.id !== id); closeDrawer(); render(); refreshPill(); toast("Commande supprimée"); } catch(e) { toast(e.message); } }
+function refreshPill(){ const n = S.orders.filter(o => o.status === "nouvelle").length; $("newPill").textContent = n; $("newPill").classList.toggle("hide", !n); }
+function exportCSV(){
+  const rows = [["Commande","Date","Client","Téléphone","Ville","Adresse","Articles","Total (DH)","Statut"]].concat(S.orders.map(o => [o.id, new Date(o.createdAt).toISOString(), o.name, o.phone, o.city, o.address, o.items.map(i => `${i.qty}x ${i.name}`).join(" | "), o.total, o.status]));
+  const csv = "\ufeff" + rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "kuchenhaus-commandes.csv"; a.click();
+}
+
+// =================== PRODUCTS ===================
+function renderProducts(){
+  head("Produits", `${S.products.length} produit${S.products.length>1?"s":""} · ${S.products.filter(p=>p.active).length} en ligne`, `<button class="btn accent sm" onclick="editProduct()">+ Nouveau produit</button>`);
+  $("view").innerHTML = S.products.length ? `<div class="pgrid">${S.products.map(p => `
+    <div class="card pcard ${p.active?"":"inactive"}">
+      <div class="pic">${artHTML(p.art)}${p.active ? "" : `<span class="badge s-annulée">Masqué</span>`}</div>
+      <div class="b"><h3>${esc(p.name)}</h3><div class="muted" style="font-size:.85rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.desc)}</div>
+        <div class="meta"><span class="price">${dh(p.price)}</span><span class="${p.stock<=5?"stock-low":"muted"}">Stock : ${p.stock}</span></div>
+        <button class="btn ghost sm" onclick="editProduct('${esc(p.id)}')">Modifier</button></div>
+    </div>`).join("")}</div>` : `<div class="card empty"><div class="big">📦</div>Aucun produit.<br><br><button class="btn accent sm" onclick="editProduct()">+ Ajouter un produit</button></div>`;
+}
+function editProduct(id){
+  const p = S.products.find(x => x.id === id) || { id: "", name: "", desc: "", price: "", stock: 10, active: true, art: "tajine" };
+  const isUrl = /^https?:/.test(p.art);
+  openDrawer(id ? "Modifier le produit" : "Nouveau produit", `
+    <div class="field"><label>Nom</label><input class="input" id="pName" value="${esc(p.name)}" maxlength="80"></div>
+    <div class="field"><label>Description</label><textarea class="input" id="pDesc" rows="3" maxlength="400">${esc(p.desc)}</textarea></div>
+    <div class="row2"><div class="field"><label>Prix (DH)</label><input class="input" id="pPrice" type="number" min="0" step="1" value="${esc(p.price)}"></div>
+      <div class="field"><label>Stock</label><input class="input" id="pStock" type="number" min="0" step="1" value="${esc(p.stock)}"></div></div>
+    <label class="switch"><input type="checkbox" id="pActive" ${p.active?"checked":""}> Visible sur la boutique</label>
+    <div><div class="section-t">Image (dessin moche ou lien d'image)</div>
+      <div class="art-pick" id="artPick">${Object.entries(DOODLES).map(([k, d]) => `<button type="button" data-art="${k}" class="${p.art===k?"on":""}" title="${d.label}">${d.svg}</button>`).join("")}</div>
+      <div class="field" style="margin-top:10px"><label>…ou lien d'une image (https://)</label><input class="input" id="pUrl" placeholder="https://…" value="${isUrl?esc(p.art):""}"></div></div>
+    <div class="err" id="pErr"></div>`,
+    `${id ? `<button class="btn danger sm" onclick="delProduct('${esc(id)}')">Supprimer</button>` : ""}<span style="flex:1"></span><button class="btn ghost sm" onclick="closeDrawer()">Annuler</button><button class="btn accent sm" id="pSave">Enregistrer</button>`);
+  let art = isUrl ? "" : p.art;
+  $("artPick").onclick = e => { const b = e.target.closest("[data-art]"); if (!b) return; art = b.dataset.art; $("pUrl").value = ""; $("artPick").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  $("pUrl").oninput = () => { if ($("pUrl").value) $("artPick").querySelectorAll("button").forEach(x => x.classList.remove("on")); };
+  $("pSave").onclick = async () => {
+    const url = $("pUrl").value.trim();
+    if (url && !/^https:\/\//.test(url)) { $("pErr").textContent = "Le lien doit commencer par https://"; return; }
+    const np = { id: p.id || slug($("pName").value), name: $("pName").value.trim(), desc: $("pDesc").value.trim(), price: Number($("pPrice").value), stock: parseInt($("pStock").value, 10) || 0, active: $("pActive").checked, art: url || art || "tajine" };
+    if (!np.name) { $("pErr").textContent = "Le nom est obligatoire."; return; }
+    if (!(np.price >= 0) || $("pPrice").value === "") { $("pErr").textContent = "Prix invalide."; return; }
+    const list = id ? S.products.map(x => x.id === id ? np : x) : [...S.products, np];
+    await saveProducts(list, id ? "Produit mis à jour ✓" : "Produit ajouté ✓");
+  };
+}
+function slug(s){ let b = s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "produit"; let id = b, i = 2; while (S.products.some(p => p.id === id)) id = b + "-" + i++; return id; }
+async function saveProducts(list, msg){ try { $("pSave") && ($("pSave").disabled = true); S.products = await api("products", { method: "PUT", body: JSON.stringify({ products: list }) }); closeDrawer(); render(); toast(msg); } catch(e) { $("pErr") ? $("pErr").textContent = e.message : toast(e.message); $("pSave") && ($("pSave").disabled = false); } }
+async function delProduct(id){ if (!confirm("Supprimer ce produit de la boutique ?")) return; await saveProducts(S.products.filter(p => p.id !== id), "Produit supprimé"); }
+
+// =================== CLIENTS ===================
+function renderClients(){
+  const all = clients();
+  head("Clients", `${all.length} client${all.length>1?"s":""} · ${all.filter(c=>c.orders.length>1).length} fidèle${all.filter(c=>c.orders.length>1).length>1?"s":""} (2+ commandes)`);
+  const q = S.cq.toLowerCase();
+  const list = all.filter(c => !q || [c.name, c.phone, c.city].join(" ").toLowerCase().includes(q));
+  $("view").innerHTML = `<div class="toolbar"><input class="input" id="cq" placeholder="Rechercher un client…" value="${esc(S.cq)}"></div>
+    <div class="card">${list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Client</th><th class="hide-sm">Ville</th><th class="num">Commandes</th><th class="num">Total dépensé</th><th class="hide-sm">Dernière commande</th></tr></thead><tbody>
+      ${list.map((c, i) => `<tr onclick="openClient(${all.indexOf(c)})"><td class="who"><b>${esc(c.name)} ${c.orders.length>1?"⭐":""}</b><span>${esc(c.phone)}</span></td><td class="hide-sm">${esc(c.city)}</td><td class="num">${c.orders.length}</td><td class="num"><b>${dh(c.spent)}</b></td><td class="hide-sm">${ago(c.last)}</td></tr>`).join("")}
+    </tbody></table></div>` : `<div class="empty"><div class="big">👥</div>Aucun client pour le moment.</div>`}</div>`;
+  const inp = $("cq"); inp.oninput = () => { S.cq = inp.value; const pos = inp.selectionStart; renderClients(); const n = $("cq"); n.focus(); n.setSelectionRange(pos, pos); };
+}
+function openClient(i){
+  const c = clients()[i]; if (!c) return;
+  const wa = "https://wa.me/" + (c.phone.replace(/\D/g,"").replace(/^0/, "212"));
+  openDrawer(c.name, `
+    <div class="kpis" style="grid-template-columns:1fr 1fr;margin:0"><div class="card kpi"><div class="lbl">Total dépensé</div><div class="val" style="font-size:1.3rem">${dh(c.spent)}</div></div><div class="card kpi"><div class="lbl">Commandes</div><div class="val" style="font-size:1.3rem">${c.orders.length}</div></div></div>
+    <dl class="kv"><dt>Téléphone</dt><dd><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> · <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a></dd><dt>Ville</dt><dd>${esc(c.city)}</dd><dt>Client depuis</dt><dd>${dtt(c.first)}</dd></dl>
+    <div><div class="section-t">Historique</div>${c.orders.map(o => `<div class="line-item" style="cursor:pointer;align-items:center" onclick="openOrder('${esc(o.id)}')"><span><b>${esc(o.id)}</b> <span class="muted">· ${dt(o.createdAt)}</span></span><span style="display:flex;gap:8px;align-items:center">${badge(o.status)} ${dh(o.total)}</span></div>`).join("")}</div>`, "");
+}
+
+// =================== drawer ===================
+function openDrawer(title, body, foot){ $("dTitle").textContent = title; $("dBody").innerHTML = body; $("dFoot").innerHTML = foot; $("dFoot").classList.toggle("hide", !foot); $("drawer").classList.add("on"); $("overlay").classList.add("on"); }
+function closeDrawer(){ $("drawer").classList.remove("on"); $("overlay").classList.remove("on"); }
+$("dClose").onclick = closeDrawer; $("overlay").onclick = () => { closeDrawer(); $("side").classList.remove("on"); };
+addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+// =================== boot ===================
+S.token = store.get("kh-token");
+if (S.token) start(); else checkSetup();
+</script>
+</body>
+</html>

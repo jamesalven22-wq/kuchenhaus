@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Küchenhaus — Ustensiles de cuisine</title>
+<meta name="description" content="Küchenhaus : 4 produits de cuisine, dessinés à la main (très mal).">
+<style>
+  :root{--bg:#fbf6ee;--ink:#2b2118;--muted:#7a6a5a;--accent:#c8553d;--card:#fff;--line:#eadfce}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  a{color:inherit}
+  header{position:sticky;top:0;z-index:5;background:rgba(251,246,238,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;font-size:1.3rem;letter-spacing:-.02em;text-decoration:none}
+  .logo span{color:var(--accent)}
+  .cart-btn{border:1px solid var(--ink);background:none;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
+  .cart-btn b{background:var(--accent);color:#fff;border-radius:999px;padding:0 8px;margin-left:6px;font-size:.85rem}
+  .hero{padding:72px 0 48px;text-align:center}
+  .hero h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;margin:0 0 16px;letter-spacing:-.03em}
+  .hero p{color:var(--muted);max-width:560px;margin:0 auto 28px;font-size:1.1rem}
+  .btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;border:0;border-radius:999px;padding:12px 24px;font:inherit;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--accent)}
+  .note{font-size:.85rem;color:var(--muted);margin-top:14px;font-style:italic}
+  section h2{font-size:1.8rem;margin:0 0 24px;letter-spacing:-.02em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;padding-bottom:64px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .card .pic{background:#fffdf7;border-bottom:1px dashed var(--line);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+  .card .pic svg{width:85%;height:85%}
+  .card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card h3{margin:0;font-size:1.1rem}
+  .card p{margin:0;color:var(--muted);font-size:.93rem;flex:1}
+  .row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+  .price{font-weight:800;font-size:1.15rem}
+  .add{border:1px solid var(--ink);background:none;border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+  .add:hover{background:var(--ink);color:#fff}
+  .about{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:56px 0}
+  .about .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+  .about h3{margin:0 0 6px}
+  .about p{margin:0;color:var(--muted)}
+  footer{padding:32px 0;color:var(--muted);font-size:.9rem;text-align:center}
+  /* cart drawer */
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(380px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.08);transform:translateX(100%);transition:transform .25s;z-index:10;display:flex;flex-direction:column}
+  .drawer.open{transform:none}
+  .drawer header{position:static;display:flex;justify-content:space-between;align-items:center;padding:18px 20px;background:none}
+  .drawer h3{margin:0}
+  .x{border:0;background:none;font-size:1.6rem;cursor:pointer;line-height:1}
+  .items{flex:1;overflow:auto;padding:0 20px}
+  .item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}
+  .qty{display:flex;align-items:center;gap:8px}
+  .qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer}
+  .total{padding:18px 20px;border-top:1px solid var(--line)}
+  .total .row{margin:0 0 12px}
+  .empty{color:var(--muted);padding:20px 0}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;transition:transform .25s;z-index:20}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .card .pic img{display:block}
+  .stock{font-size:.8rem;color:var(--muted)}
+  .add:disabled{opacity:.4;cursor:not-allowed}
+  form.checkout{display:none;flex-direction:column;gap:8px;margin-bottom:12px}
+  form.checkout.show{display:flex}
+  form.checkout input,form.checkout textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  form.checkout textarea{resize:vertical;min-height:54px}
+  .err{color:#b3261e;font-size:.88rem;min-height:1em}
+  .done{padding:28px 0;text-align:center}
+  .done b{font-size:1.3rem;display:block;margin:6px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#">Küchen<span>haus</span></a>
+      <button class="cart-btn" id="openCart">Panier <b id="count">0</b></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>Tout pour votre cuisine.<br>Dessiné avec amour (et sans talent).</h1>
+    <p>Quatre produits soigneusement choisis pour la cuisine marocaine de tous les jours. Les produits sont beaux, promis — c'est juste nos dessins qui ne le sont pas.</p>
+    <a class="btn" href="#produits">Voir les produits</a>
+    <div class="note">* Dessins réalisés par notre stagiaire, 4 ans d'âge mental.</div>
+  </section>
+
+  <section id="produits" class="wrap">
+    <h2>Nos produits</h2>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="about">
+    <div class="wrap cols">
+      <div><h3>Livraison partout au Maroc</h3><p>Commande facile, livraison rapide jusqu'à chez vous.</p></div>
+      <div><h3>Paiement à la livraison</h3><p>Vous payez quand vous recevez votre colis.</p></div>
+      <div><h3>Qualité vérifiée</h3><p>On teste tout dans notre propre kozina avant de le vendre.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>© <span id="yr"></span> Küchenhaus — Fait avec ❤️ et un crayon tordu.</footer>
+
+<aside class="drawer" id="drawer" aria-label="Panier">
+  <header><h3>Votre panier</h3><button class="x" id="closeCart" aria-label="Fermer">×</button></header>
+  <div class="items" id="items"></div>
+  <div class="total">
+    <div class="row"><span>Total</span><span class="price" id="total">0 DH</span></div>
+    <form class="checkout" id="form" novalidate>
+      <input name="name" placeholder="Nom complet" autocomplete="name" required>
+      <input name="phone" placeholder="Téléphone (ex: 06 12 34 56 78)" autocomplete="tel" inputmode="tel" required>
+      <input name="city" placeholder="Ville" autocomplete="address-level2" required>
+      <input name="address" placeholder="Adresse de livraison" autocomplete="street-address" required>
+      <textarea name="note" placeholder="Remarque (optionnel)"></textarea>
+      <div class="err" id="err"></div>
+    </form>
+    <button class="btn" style="width:100%" id="checkout">Commander</button>
+    <div class="stock" style="text-align:center;margin-top:8px">Paiement à la livraison</div>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script src="/doodles.js"></script>
+<script>
+const FALLBACK = [
+  {id:"tajine", name:"Tajine en terre cuite", desc:"Le vrai tajine traditionnel, idéal pour vos plats du vendredi. (Le dessin ne lui rend pas justice.)", price:189, stock:25, art:"tajine"},
+  {id:"pan", name:"Poêle antiadhésive 28 cm", desc:"Les œufs glissent tout seuls. Revêtement résistant, manche qui ne chauffe pas.", price:249, stock:40, art:"pan"},
+  {id:"knife", name:"Couteau de chef + planche", desc:"Lame en inox bien aiguisée et planche en bois massif. Coupe tout, sauf vos doigts.", price:329, stock:15, art:"knife"},
+  {id:"teapot", name:"Théière marocaine", desc:"Théière en inox pour un atay bien mousseux. Elle sourit, comme vos invités.", price:219, stock:30, art:"teapot"}
+];
+let PRODUCTS = [];
+const cart = {};
+const fmt = n => Number(n).toLocaleString("fr-MA") + " DH";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+async function load(){
+  try { const r = await fetch("/api/products"); if (!r.ok) throw 0; PRODUCTS = await r.json(); }
+  catch(e){ PRODUCTS = FALLBACK; }
+  $("grid").innerHTML = PRODUCTS.map(p => `
+    <article class="card">
+      <div class="pic">${artHTML(p.art)}</div>
+      <div class="body">
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.desc)}</p>
+        <div class="row"><span class="price">${fmt(p.price)}</span>
+          <button class="add" data-id="${esc(p.id)}" ${p.stock > 0 ? "" : "disabled"}>${p.stock > 0 ? "Ajouter" : "Épuisé"}</button></div>
+      </div>
+    </article>`).join("") || `<p>Aucun produit pour le moment.</p>`;
+}
+
+function render(){
+  const ids = Object.keys(cart).filter(k => cart[k] > 0 && PRODUCTS.find(p => p.id === k));
+  const count = ids.reduce((s,k) => s + cart[k], 0);
+  const total = ids.reduce((s,k) => s + cart[k] * PRODUCTS.find(p => p.id === k).price, 0);
+  $("count").textContent = count;
+  $("total").textContent = fmt(total);
+  $("items").innerHTML = ids.length ? ids.map(k => {
+    const p = PRODUCTS.find(x => x.id === k);
+    return `<div class="item"><div><b>${esc(p.name)}</b><br><small>${fmt(p.price)}</small></div>
+      <div class="qty"><button data-dec="${esc(k)}">−</button><span>${cart[k]}</span><button data-inc="${esc(k)}">+</button></div></div>`;
+  }).join("") : `<div class="empty">Votre panier est vide.</div>`;
+  if (!ids.length) $("form").classList.remove("show");
+}
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+document.addEventListener("click", e => {
+  const add = e.target.closest("[data-id]"), inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
+  if (add && !add.disabled){ cart[add.dataset.id] = (cart[add.dataset.id] || 0) + 1; render(); toast("Ajouté au panier ✓"); }
+  if (inc){ cart[inc.dataset.inc]++; render(); }
+  if (dec){ cart[dec.dataset.dec]--; render(); }
+});
+
+const drawer = $("drawer");
+$("openCart").onclick = () => drawer.classList.add("open");
+$("closeCart").onclick = () => drawer.classList.remove("open");
+$("checkout").onclick = async () => {
+  const items = Object.keys(cart).filter(k => cart[k] > 0).map(id => ({id, qty: cart[id]}));
+  if (!items.length) return toast("Ajoutez un produit d'abord");
+  const form = $("form");
+  if (!form.classList.contains("show")) { form.classList.add("show"); form.name.focus(); $("checkout").textContent = "Confirmer la commande"; return; }
+  const data = Object.fromEntries(new FormData(form));
+  if (!data.name.trim() || data.phone.replace(/\D/g,"").length < 8 || !data.city.trim() || !data.address.trim()) { $("err").textContent = "Merci de remplir nom, téléphone, ville et adresse."; return; }
+  $("err").textContent = ""; $("checkout").disabled = true; $("checkout").textContent = "Envoi…";
+  try {
+    const r = await fetch("/api/orders", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({...data, items})});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Erreur");
+    Object.keys(cart).forEach(k => delete cart[k]);
+    form.reset(); form.classList.remove("show"); render();
+    $("items").innerHTML = `<div class="done">Merci ${esc(data.name.split(" ")[0])} ! 🎉<b>Commande ${esc(j.id)}</b>Total : ${fmt(j.total)}<br>On vous appelle bientôt pour confirmer.</div>`;
+    load();
+  } catch(e) { $("err").textContent = e.message === "Failed to fetch" ? "Connexion impossible, réessayez." : e.message; }
+  $("checkout").disabled = false; $("checkout").textContent = "Commander";
+};
+$("yr").textContent = new Date().getFullYear();
+load().then(render);
+</script>
+</body>
+</html>
